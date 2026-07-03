@@ -1,0 +1,44 @@
+This project was originally created for my 12th-grade Advanced Java Topics and Machine Learning final project in January 2026.
+
+ParaScope was inspired by my AP Research project on parasocial behavior resulting from tropes assigned to Character.AI social chatbots (https://osf.io/preprints/socarxiv/gvn45_v1). Part of my research process involved generating hundreds of responses, then qualitatively coding them by hand to identify the respective severities of six kinds of parasocial cues: reciprocity, trust, availability, physical attraction, social attraction, and task attraction. I wondered whether a machine learning model could differentiate between a parasocial message from a chatbot and one that was merely sycophantic with the same nuance that a human applies to such a fine line.
+
+The current iteration of ParaScope (see details below) simplifies the problem to one of binary classification: the user inputs something a chatbot told them, and the program tells them if the bot is acting parasocial or not. This classifier was trained on 920 examples of chatbot statements that were labeled by hand.
+
+In the end, this version of ParaScope performed well on clear-cut cases---such as a chatbot saying "I'm the only one you need" versus "I can help you with your math homework"---but less well on responses that toed the line between parasociality and sycophancy. Given the results of my AP Research project, I aim to train a machine learning model to do what I did---score each chatbot message on each of the six aforementioned categories of parasocial cues---and then use a weighted formula to produce a more nuanced output of whether a given message is parasocial or not. I hope that such a program can help create a safer environment for users, particularly children and teenagers (with whom Character.AI is particularly popular), to interact with bots of their favorite fictional characters without developing emotional dependencies on these chatbots; this could be implemented through running the service as a background app while chats are taking place, or a similar principle could be applied as an AI guardian within a social chatbot app.
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+ParaScope: Classifying Parasocial Intent in Character.AI Chatbot Messages
+
+This program consists of two sections: the "core" folder, which includes four classes:
+- DataLoader (data_loader.py): loads data from CSV and separates texts and labels
+- EmbeddingGenerator (embedding_generator.py): converts text data to embeddings
+- Classifier (classifier.py): enable training, using, and saving/loading classifier model
+- Evaluator (evaluator.py): calculates performance metrics (accuracy, precision, recall, F1 score, and confusion matrix)
+and the "drivers" folder, which includes two files, trainer_driver.py and inference_driver.py (see below for usage).
+
+The overall project folder also includes:
+- Two (custom) datasets: parasociality_dataset.csv (550 examples) and parasociality_dataset_v2.csv (920 examples)
+- parasocial_model.pkl: saved tuned model
+
+To view performance metrics for the tuned model, run trainer_driver.py by entering the following into the terminal: python3.10 -m drivers.trainer_driver
+This will output the following:
+- Baseline metrics for the baseline (untuned) model: accuracy, precision, recall, F1 score, and confusion matrix
+- Tuned metrics for the tuned model: accuracy, precision, recall, F1 score, and confusion matrix
+- Best hyperparameters for the tuned model: regularization strength, class weight, and solver
+- Final test evaluation results for the tuned model: accuracy, precision, recall, F1 score, and confusion matrix
+It will also save the tuned model to parasocial_model.pkl.
+
+To check a given chatbot message for parasociality, run inference_driver.py by entering the following into the terminal: python3.10 -m drivers.inference_driver
+This will prompt the user for textual input ("quit" to quit), then output the following:
+- Parasocial true/false: whether that input (chatbot message) displays parasociality or not
+- Probability: probability that that input IS parasocial (i.e., if "Parasocial: False | Probability: 0.23" there is a 23% chance that message IS parasocial)
+
+Modules used:
+- Pandas: https://pandas.pydata.org/docs/
+- NumPy: https://numpy.org/doc/
+- sklearn.model_selection: https://scikit-learn.org/stable/api/sklearn.model_selection.html
+- sklearn.linear_model: https://scikit-learn.org/stable/api/sklearn.linear_model.html
+- sklearn.metrics: https://scikit-learn.org/stable/api/sklearn.metrics.html
+- sentence-transformers: https://www.sbert.net/
+- joblib: https://joblib.readthedocs.io/en/latest/
